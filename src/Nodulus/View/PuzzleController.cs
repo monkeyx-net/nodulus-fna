@@ -81,10 +81,10 @@ namespace Nodulus.View
             _playerState.NonPlayerArcs.Where(arc => !arc.IsPulled).Select(arc => _arcMap[new PointDir(arc.Position, arc.Direction)]);
 
         private IEnumerable<FieldVis> PushFields =>
-            _playerState.PushFields.Select(field => _fieldMap[new PointDir(field.Position, field.Direction)]);
+            _playerState.PushFields.Select(f => _fieldMap[new PointDir(f.Position, f.Direction)]);
 
         private IEnumerable<FieldVis> NonPushFields =>
-            _playerState.NonPushFields.Select(field => _fieldMap[new PointDir(field.Position, field.Direction)]);
+            _playerState.NonPushFields.Select(f => _fieldMap[new PointDir(f.Position, f.Direction)]);
 
         public bool IsPlayerNode(NodeVis node) => _playerState.Contains(node.Node);
 
