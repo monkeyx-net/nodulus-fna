@@ -78,7 +78,18 @@ build() { # <name> <source dir> [extra cmake args...]
 }
 
 build FNA3D "$fna/lib/FNA3D"
-build FAudio "$fna/lib/FAudio"
+# FAudio asks SDL for the default device's format with SDL_GetDefaultAudioInfo, which crashes inside
+# the SDL2 that some handheld firmwares ship (seen on a Mali-G31 device). Build from a copy with that
+# call removed: FAudio then falls back to 48 kHz stereo, as the older FAudio in other FNA ports does.
+# SDL_AUDIO_FREQUENCY and SDL_AUDIO_CHANNELS still override the format.
+rm -rf "$work/FAudio-src"
+cp -r "$fna/lib/FAudio" "$work/FAudio-src"
+sed -i 's/if (SDL_GetDefaultAudioInfo(NULL, &spec, 0) < 0)/if (1) \/\* SDL_GetDefaultAudioInfo crashes on some devices \*\//' \
+    "$work/FAudio-src/src/FAudio_platform_sdl2.c"
+grep -q 'SDL_GetDefaultAudioInfo crashes' "$work/FAudio-src/src/FAudio_platform_sdl2.c" \
+    || { echo "FAudio patch did not apply" >&2; exit 1; }
+
+build FAudio "$work/FAudio-src"
 
 cp -L "$work/build-FNA3D/libFNA3D.so.0" "$out/"
 cp -L "$work/build-FAudio/libFAudio.so.0" "$out/"
