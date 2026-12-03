@@ -19,6 +19,7 @@
     <Compile Include="../Nodulus/**/*.cs" Exclude="../Nodulus/obj/**;../Nodulus/bin/**" />
     <ProjectReference Include="../../lib/FNA/FNA.Core.csproj" />
     <PackageReference Include="YamlDotNet" Version="13.7.1" />
+    <PackageReference Include="NVorbis" Version="0.8.6" />
   </ItemGroup>
 
   <ItemGroup>

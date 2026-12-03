@@ -71,4 +71,4 @@ Options: `--windowed`, `--size WxH`, `--level N`, `--no-msaa`, `--save-dir DIR`.
 
 ## Credits
 
-Nodulus was created, designed and developed by [Dan Kondratyuk](https://hyperparticle.com/), with music and sound design by Travis W. Hendrix and Stuart Myers, and released under the MIT license. This port is MIT licensed too; see `LICENSE`. It uses FNA, FNA3D, FAudio and SDL2-CS (zlib), MojoShader (zlib), YamlDotNet (MIT) and the Roboto font (Apache 2.0); their licenses are in `licenses/`, `lib/FNA` and `content/Fonts`, and ship with the package.
+Nodulus was created, designed and developed by [Dan Kondratyuk](https://hyperparticle.com/), with music and sound design by Travis W. Hendrix and Stuart Myers, and released under the MIT license. This port is MIT licensed too; see `LICENSE`. It uses FNA, FNA3D, FAudio and SDL2-CS (zlib), MojoShader (zlib), YamlDotNet (MIT), NVorbis (Ms-PL) and the Roboto font (Apache 2.0); their licenses are in `licenses/`, `lib/FNA` and `content/Fonts`, and ship with the package.

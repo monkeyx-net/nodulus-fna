@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using Microsoft.Xna.Framework.Audio;
-using Microsoft.Xna.Framework.Media;
+using NVorbis;
 
 namespace Nodulus.Engine
 {
@@ -43,7 +43,9 @@ namespace Nodulus.Engine
         private readonly Dictionary<GameClip, SoundEffect> _clips = new Dictionary<GameClip, SoundEffect>();
         private readonly Settings _settings;
         private readonly object _musicTween = new object();
-        private Song _song;
+        private readonly string _musicPath;
+        private MusicStream _music;
+        private bool _musicFailed;
         private float _musicLevel;
 
         // Avoid stacking the same short clip many times in one frame (e.g. NodeEnter for every node)
@@ -65,14 +67,7 @@ namespace Nodulus.Engine
                 }
             }
 
-            var musicPath = Path.Combine(contentDir, "Music", "Ambient.ogg");
-            try {
-                if (File.Exists(musicPath)) {
-                    _song = Song.FromUri("Ambient", new Uri(Path.GetFullPath(musicPath)));
-                }
-            } catch (Exception e) {
-                Console.Error.WriteLine($"Could not load {musicPath}: {e.Message}");
-            }
+            _musicPath = Path.Combine(contentDir, "Music", "Ambient.ogg");
         }
 
         public void Update(float dt)
@@ -103,25 +98,33 @@ namespace Nodulus.Engine
 
         public void StartMusic()
         {
-            if (!_settings.Music || _song == null) return;
+            if (!_settings.Music || _musicFailed) return;
 
             try {
-                MediaPlayer.IsRepeating = true;
-                if (MediaPlayer.State != MediaState.Playing) {
+                if (_music == null) {
+                    if (!File.Exists(_musicPath)) {
+                        _musicFailed = true;
+                        return;
+                    }
+                    _music = new MusicStream(_musicPath);
+                }
+                if (!_music.Playing) {
                     _musicLevel = 0f;
-                    MediaPlayer.Volume = 0f;
-                    MediaPlayer.Play(_song);
+                    _music.Volume = 0f;
+                    _music.Play();
                 }
 
                 Tweens.Cancel(_musicTween);
                 var from = _musicLevel;
                 Tweens.Value(_musicTween, from, MusicVolume, MusicFadeTime, v => {
                     _musicLevel = v;
-                    MediaPlayer.Volume = v;
+                    if (_music != null) _music.Volume = v;
                 }).SetEase(Ease.InOutSine);
             } catch (Exception e) {
                 Console.Error.WriteLine($"Could not play music: {e.Message}");
-                _song = null;
+                _musicFailed = true;
+                _music?.Dispose();
+                _music = null;
             }
         }
 
@@ -129,7 +132,7 @@ namespace Nodulus.Engine
         {
             Tweens.Cancel(_musicTween);
             try {
-                MediaPlayer.Stop();
+                _music?.Stop();
             } catch (Exception) {
                 // ignore
             }
@@ -140,6 +143,97 @@ namespace Nodulus.Engine
         {
             _settings.Music = on;
             if (on) StartMusic(); else StopMusic();
+        }
+    }
+
+    /// <summary>
+    /// Streams a looping Ogg Vorbis track through a DynamicSoundEffectInstance. FNA's Song/MediaPlayer opens a
+    /// second audio device of its own, which fails (and crashes FAudio) on handhelds whose ALSA device can only
+    /// be opened once; this plays on the same device as the sound effects instead.
+    /// </summary>
+    internal sealed class MusicStream : IDisposable
+    {
+        private const int FramesPerBuffer = 4096;
+        private const int QueuedBuffers = 3;
+
+        private readonly VorbisReader _reader;
+        private readonly DynamicSoundEffectInstance _instance;
+        private readonly float[] _samples;
+        private readonly byte[] _pcm;
+
+        public MusicStream(string path)
+        {
+            _reader = new VorbisReader(path);
+            var channels = _reader.Channels;
+            if (channels < 1 || channels > 2) {
+                _reader.Dispose();
+                throw new NotSupportedException($"{channels}-channel music is not supported");
+            }
+
+            _instance = new DynamicSoundEffectInstance(_reader.SampleRate,
+                channels == 1 ? AudioChannels.Mono : AudioChannels.Stereo);
+            _samples = new float[FramesPerBuffer * channels];
+            _pcm = new byte[_samples.Length * 2];
+            _instance.BufferNeeded += (sender, args) => Fill();
+        }
+
+        public bool Playing => _instance.State == SoundState.Playing;
+
+        public float Volume {
+            get => _instance.Volume;
+            set => _instance.Volume = Math.Max(0f, Math.Min(1f, value));
+        }
+
+        public void Play()
+        {
+            Fill();
+            _instance.Play();
+        }
+
+        public void Stop()
+        {
+            _instance.Stop();
+        }
+
+        private void Fill()
+        {
+            while (_instance.PendingBufferCount < QueuedBuffers) {
+                var count = Read();
+                if (count <= 0) return;
+
+                for (var i = 0; i < count; i++) {
+                    var v = _samples[i];
+                    var s = v >= 1f ? short.MaxValue : v <= -1f ? short.MinValue : (short) (v * 32767f);
+                    _pcm[i * 2] = (byte) s;
+                    _pcm[i * 2 + 1] = (byte) (s >> 8);
+                }
+                _instance.SubmitBuffer(_pcm, 0, count * 2);
+            }
+        }
+
+        // Reads a buffer's worth of samples, wrapping to the start of the track when it ends
+        private int Read()
+        {
+            var total = 0;
+            var rewound = false;
+            while (total < _samples.Length) {
+                var read = _reader.ReadSamples(_samples, total, _samples.Length - total);
+                if (read > 0) {
+                    total += read;
+                    rewound = false;
+                    continue;
+                }
+                if (rewound) break; // empty track
+                _reader.DecodedPosition = 0;
+                rewound = true;
+            }
+            return total;
+        }
+
+        public void Dispose()
+        {
+            _instance.Dispose();
+            _reader.Dispose();
         }
     }
 }

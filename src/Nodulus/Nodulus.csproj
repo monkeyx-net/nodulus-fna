@@ -24,6 +24,7 @@
 
   <ItemGroup>
     <PackageReference Include="YamlDotNet" Version="13.7.1" />
+    <PackageReference Include="NVorbis" Version="0.8.6" />
   </ItemGroup>
 
   <ItemGroup>
