@@ -1,0 +1,28 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    The same game built for .NET 8, for running and debugging on a desktop with `dotnet run`.
+    PortMaster uses the net48 build in ../Nodulus (run by Mono).
+  -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <LangVersion>latest</LangVersion>
+    <Nullable>disable</Nullable>
+    <AssemblyName>Nodulus</AssemblyName>
+    <RootNamespace>Nodulus</RootNamespace>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
+    <InvariantGlobalization>true</InvariantGlobalization>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Include="../Nodulus/**/*.cs" Exclude="../Nodulus/obj/**;../Nodulus/bin/**" />
+    <ProjectReference Include="../../lib/FNA/FNA.Core.csproj" />
+    <PackageReference Include="YamlDotNet" Version="13.7.1" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Include="../../content/**/*" LinkBase="Content" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../Nodulus/FNA.dll.config" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

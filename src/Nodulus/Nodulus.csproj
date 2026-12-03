@@ -1,0 +1,33 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    Built for .NET Framework 4.8 and run with Mono: PortMaster ships a Mono 6.12 runtime for FNA games.
+    On a desktop, run bin/Release/net48/Nodulus.exe with `mono` (see README).
+  -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net48</TargetFramework>
+    <LangVersion>latest</LangVersion>
+    <Nullable>disable</Nullable>
+    <AssemblyName>Nodulus</AssemblyName>
+    <RootNamespace>Nodulus</RootNamespace>
+    <PlatformTarget>AnyCPU</PlatformTarget>
+    <Prefer32Bit>false</Prefer32Bit>
+    <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+    <NoWarn>$(NoWarn);CS1591</NoWarn>
+    <Version>1.0.0</Version>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../../lib/FNA/FNA.NetFramework.csproj" AdditionalProperties="Platform=AnyCPU;PlatformTarget=AnyCPU" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="YamlDotNet" Version="13.7.1" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Include="../../content/**/*" LinkBase="Content" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="FNA.dll.config" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>
