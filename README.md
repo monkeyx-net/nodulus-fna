@@ -14,6 +14,7 @@ A port of [Nodulus](https://github.com/Hyperparticle/nodulus) by Dan Kondratyuk,
 | `src/Nodulus/View` | The board: cubes, rods, fields and their animations |
 | `src/Nodulus/Screens` | Title, level select and play screens |
 | `src/Nodulus.Desktop` | The same sources built for .NET 8, for testing on a PC |
+| `VERSION` | The version number, built into the game |
 | `content` | Levels, sounds, music, fonts and logo, prepared from the original project |
 | `lib/FNA` | FNA 24.06, the last release on SDL2 alone (submodule) |
 | `port` | PortMaster launcher, metadata, README and images |

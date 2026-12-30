@@ -1,4 +1,9 @@
 <Project>
+  <!-- The game's version, from the VERSION file -->
+  <PropertyGroup>
+    <Version>$([System.IO.File]::ReadAllText('$(MSBuildThisFileDirectory)../VERSION').Trim())</Version>
+  </PropertyGroup>
+
   <!-- .NET Framework reference assemblies from NuGet, so the net48 build works with the plain dotnet SDK -->
   <ItemGroup Condition="$(TargetFramework.StartsWith('net4'))">
     <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies" Version="1.0.3" PrivateAssets="all" />
